@@ -1,0 +1,151 @@
+/* DESIGN SYSTEM VARIABLES */
+:root {
+    --primary-blue: #007bff;
+    --dark-blue: #0056b3;
+    --success-green: #28a745;
+    --warning-amber: #ffc107;
+    --danger-red: #dc3545;
+    --bg-gray: #f8f9fa;
+    --card-white: #ffffff;
+    --text-dark: #343a40;
+    --text-muted: #6c757d;
+    --sidebar-dark: #1a1f2e;
+    --sidebar-hover: #2d3446;
+    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* BASE STYLES */
+body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-size: 14px;
+    background-color: var(--bg-gray);
+    color: var(--text-dark);
+}
+
+/* SIDEBAR LAYOUT */
+.wrapper {
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 260px;
+    background-color: var(--sidebar-dark);
+    color: white;
+    min-height: 100vh;
+    position: sticky;
+    top: 0;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    padding: 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-logo {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 12px;
+}
+
+.sidebar-nav {
+    list-style: none;
+    padding: 12px;
+    margin: 0;
+    flex-grow: 1;
+}
+
+.nav-link {
+    color: rgba(255,255,255,0.7);
+    padding: 12px 16px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: var(--transition);
+    text-decoration: none;
+    margin-bottom: 4px;
+}
+
+.nav-link:hover, .nav-link.active {
+    background-color: var(--sidebar-hover);
+    color: white;
+}
+
+.nav-link i { font-size: 1.1rem; }
+
+.sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+/* MAIN CONTENT */
+.main-content {
+    padding: 24px;
+}
+
+/* COMPONENTS */
+.card {
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: none;
+}
+
+.table thead th {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+/* TIMELINE STYLES */
+.timeline {
+    position: relative;
+    padding: 20px 0;
+}
+
+.timeline-item {
+    position: relative;
+    padding-left: 40px;
+    margin-bottom: 24px;
+}
+
+.timeline-dot {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--primary-blue);
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px var(--primary-blue);
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 25px;
+    bottom: 0;
+    width: 2px;
+    background-color: #e9ecef;
+}
+
+/* UTILITIES */
+.badge {
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    padding: 6px 10px;
+}
+
+.toast-container { z-index: 2000; }
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 768px) {
+    .sidebar { margin-left: -260px; }
+    .sidebar.show { margin-left: 0; }
+}

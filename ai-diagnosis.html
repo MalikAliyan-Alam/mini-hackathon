@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Diagnosis - MediCare Clinic</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007bff">
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .ai-header-bg {
+            background: linear-gradient(135deg, #1a1f2e 0%, #2d3446 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .ai-header-icon {
+            position: absolute;
+            right: -20px;
+            top: -20px;
+            font-size: 120px;
+            opacity: 0.1;
+            transform: rotate(-15deg);
+        }
+        .disclaimer-banner {
+            border-left: 4px solid #ffc107;
+            background-color: #fff8e5;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        .condition-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+        .condition-header {
+            background-color: #f8f9fa;
+            padding: 12px 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .condition-body {
+            padding: 16px;
+            border-top: 1px solid #dee2e6;
+            background-color: #ffffff;
+        }
+        .risk-badge {
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 50rem;
+            font-weight: 600;
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+    <!-- Global Toast Container -->
+    <div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;"></div>
+
+    <div class="d-flex wrapper">
+        
+        <!-- ========================================== -->
+        <!-- SIDEBAR COMPONENT                          -->
+        <!-- ========================================== -->
+        <nav id="sidebar" class="sidebar">
+          <div class="sidebar-header">
+            <img src="assets/logo.png" alt="Clinic Logo" class="sidebar-logo" onerror="this.src='https://via.placeholder.com/40x40?text=+'">
+            <h5 class="clinic-name">MediCare Clinic</h5>
+          </div>
+        
+          <ul class="sidebar-nav">
+            <li class="nav-item">
+              <a href="doctor-dashboard.html" class="nav-link">
+                <i class="bi bi-speedometer2"></i> Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="appointments.html" class="nav-link">
+                <i class="bi bi-calendar3"></i> Appointments
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="patients.html" class="nav-link">
+                <i class="bi bi-people"></i> Patients
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="prescriptions.html" class="nav-link">
+                <i class="bi bi-file-medical"></i> Prescriptions
+              </a>
+            </li>
+            <li class="nav-item doctor-only">
+              <a href="ai-diagnosis.html" class="nav-link active">
+                <i class="bi bi-robot"></i> AI Diagnosis
+                <span class="badge bg-primary ms-1">AI</span>
+              </a>
+            </li>
+            <li class="nav-item admin-only">
+              <a href="users.html" class="nav-link">
+                <i class="bi bi-person-gear"></i> Users
+              </a>
+            </li>
+          </ul>
+        
+          <div class="sidebar-footer">
+            <a href="profile.html" class="nav-link">
+              <i class="bi bi-person-circle"></i>
+              <span id="sidebar-user-name">Loading...</span>
+            </a>
+            <button onclick="window.logoutUser()" class="btn btn-outline-danger btn-sm w-100 mt-2">
+              <i class="bi bi-box-arrow-left"></i> Logout
+            </button>
+          </div>
+        </nav>
+        <!-- ========================================== -->
+
+        <!-- Main Content Area -->
+        <div class="main-content flex-grow-1">
+            
+            <!-- Mobile Header -->
+            <div class="d-md-none d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                <h4 class="mb-0 fw-bold">AI Diagnosis</h4>
+                <button class="btn btn-outline-secondary btn-sm" id="sidebarToggle">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+            </div>
+
+            <!-- Header Banner -->
+            <div class="ai-header-bg shadow-sm">
+                <i class="bi bi-robot ai-header-icon"></i>
+                <div class="position-relative z-1">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-primary me-2 pulse-animation">Beta</span>
+                        <h3 class="fw-bold mb-0">AI Symptom Checker</h3>
+                    </div>
+                    <p class="mb-0 text-white-50" style="max-width: 600px;">
+                        Leverage Gemini AI to analyze patient symptoms, identify potential conditions, and review recommended medical tests. 
+                    </p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                
+                <!-- Left Column: Input Form -->
+                <div class="col-lg-5 col-xl-4">
+                    <div class="card border-0 shadow-sm h-100" style="border-radius: 12px;">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-4 text-dark"><i class="bi bi-input-cursor-text me-2 text-primary"></i>Patient Inputs</h5>
+                            
+                            <form id="aiForm" novalidate>
+                                <!-- Optional Context -->
+                                <div class="mb-3">
+                                    <label class="form-label fw-medium text-dark small">Patient MR# (Optional for saving)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-muted"></i></span>
+                                        <input type="text" class="form-control border-start-0" id="aiPatientId" placeholder="e.g. pat_001">
+                                    </div>
+                                    <div class="form-text" style="font-size: 11px;">Link to a patient record to save results later.</div>
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label fw-medium text-dark small">Age *</label>
+                                        <input type="number" class="form-control" id="aiAge" required min="1" max="120" placeholder="e.g. 35">
+                                        <div class="invalid-feedback">Required.</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label fw-medium text-dark small">Gender *</label>
+                                        <select class="form-select" id="aiGender" required>
+                                            <option value="" selected disabled>Select...</option>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                        <div class="invalid-feedback">Required.</div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label fw-medium text-dark small">Symptoms Description *</label>
+                                    <textarea class="form-control" id="aiSymptoms" rows="6" required placeholder="Describe the symptoms in detail... e.g., 'Patient has had a severe headache and slight fever for 3 days. Complains of nausea.'"></textarea>
+                                    <div class="invalid-feedback">Please enter the symptoms.</div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold shadow-sm" id="analyzeBtn">
+                                    <span class="spinner-border spinner-border-sm d-none me-2" id="analyzeSpinner" role="status"></span>
+                                    <i class="bi bi-magic me-1" id="analyzeIcon"></i> <span id="analyzeBtnText">Analyze Symptoms</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Results Area -->
+                <div class="col-lg-7 col-xl-8">
+                    <div class="card border-0 shadow-sm h-100 d-flex flex-column" style="border-radius: 12px;">
+                        
+                        <!-- Empty State (Shown default) -->
+                        <div id="aiEmptyState" class="card-body d-flex flex-column align-items-center justify-content-center text-center p-5 h-100">
+                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                <i class="bi bi-robot fs-1 text-muted"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark">No Analysis Yet</h5>
+                            <p class="text-muted" style="max-width: 300px;">Enter the patient demographics and symptoms on the left to generate an AI assessment.</p>
+                        </div>
+
+                        <!-- Results State (Hidden by default) -->
+                        <div id="aiResultsArea" class="card-body p-4 d-none d-flex flex-column h-100">
+                            
+                            <!-- Result Header / Risk Badge -->
+                            <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4 gap-3">
+                                <div>
+                                    <h5 class="fw-bold text-dark mb-1"><i class="bi bi-activity text-primary me-2"></i>Analysis Results</h5>
+                                    <p class="text-muted small mb-0" id="resultTimestamp">Generated on ...</p>
+                                </div>
+                                <div id="riskLevelContainer">
+                                    <!-- Dynamic Badge Injected Here -->
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="text-uppercase text-muted fw-bold mb-1" style="font-size: 12px; letter-spacing: 0.5px;">Risk Justification</h6>
+                                <p class="text-dark fs-6" id="resJustification">--</p>
+                            </div>
+
+                            <div class="row g-4 mb-4">
+                                <div class="col-md-6">
+                                    <div class="bg-light p-3 rounded-3 h-100 border">
+                                        <h6 class="text-uppercase text-muted fw-bold mb-2" style="font-size: 12px; letter-spacing: 0.5px;"><i class="bi bi-prescription2 text-primary me-1"></i> Recommended Tests</h6>
+                                        <ul class="mb-0 text-dark small ps-3" id="resTestsList">
+                                            <li>--</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="bg-danger bg-opacity-10 p-3 rounded-3 h-100 border border-danger-subtle">
+                                        <h6 class="text-uppercase text-danger fw-bold mb-2" style="font-size: 12px; letter-spacing: 0.5px;"><i class="bi bi-exclamation-triangle text-danger me-1"></i> Red Flags to Watch</h6>
+                                        <ul class="mb-0 text-danger small ps-3" id="resRedFlagsList">
+                                            <li>--</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h6 class="text-uppercase text-muted fw-bold mb-3" style="font-size: 12px; letter-spacing: 0.5px;">Possible Conditions</h6>
+                            
+                            <!-- Accordion for Conditions -->
+                            <div class="accordion mb-4" id="conditionsAccordion">
+                                <!-- Dynamic conditions injected here -->
+                            </div>
+
+                            <!-- Spacer to push bottom elements down -->
+                            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                                <button class="btn btn-outline-primary fw-semibold shadow-sm" id="saveToPatientBtn">
+                                    <i class="bi bi-cloud-arrow-up me-1"></i> Save to Patient Record
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Disclaimer Banner Always Visible Below Content -->
+            <div class="disclaimer-banner mt-4 shadow-sm">
+                <div class="d-flex align-items-start">
+                    <i class="bi bi-info-circle-fill text-warning fs-4 me-3 mt-1"></i>
+                    <div>
+                        <strong class="text-dark d-block mb-1">Medical Disclaimer</strong>
+                        <span class="text-muted">This is an AI-assisted analysis tool meant for supplementary decision support only. It does not replace professional medical judgment, diagnosis, or treatment. Final clinical decisions must be made by a licensed healthcare provider based on a comprehensive medical evaluation.</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Bootstrap 5.3 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Application Logic (ES6 Modules) -->
+    <script type="module">
+        import { checkUserRole, getCurrentUser, logoutUser } from './js/auth.js';
+        import { getAISymptomCheck } from './js/ai.js';
+        // Mock import for saving log (Will be defined in ai.js or patients.js later)
+        import { saveDiagnosisLog } from './js/ai.js'; 
+        import { showToast, showLoader, hideLoader, formatDate } from './js/utils.js';
+
+        // Global exposing
+        window.logoutUser = logoutUser;
+
+        // State
+        let currentUser = null;
+        let latestAiResult = null; // Store result to save it later
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // 1. RBAC - Strictly DOCTOR only for this page
+                await checkUserRole(['doctor', 'admin']);
+                currentUser = await getCurrentUser();
+                
+                if (currentUser.role !== 'doctor' && currentUser.role !== 'admin') {
+                    showToast("Unauthorized access. Redirecting...", "error");
+                    window.location.href = 'index.html';
+                    return;
+                }
+
+                document.getElementById('sidebar-user-name').innerText = currentUser.name;
+
+                // Hide admin menu if doctor
+                if(currentUser.role !== 'admin') {
+                    document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+                }
+
+                // Mobile Sidebar Toggle
+                document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+                    document.getElementById('sidebar').classList.toggle('show');
+                });
+
+                // Bind Form Submissions
+                document.getElementById('aiForm').addEventListener('submit', handleAnalyze);
+                document.getElementById('saveToPatientBtn').addEventListener('click', handleSaveRecord);
+
+            } catch (error) {
+                console.error("Initialization Error:", error);
+                showToast("Failed to authenticate.", "error");
+            }
+        });
+
+        // ----------------------------------------------------
+        // Logic Functions
+        // ----------------------------------------------------
+
+        async function handleAnalyze(e) {
+            e.preventDefault();
+            const form = e.target;
+
+            if(!form.checkValidity()) {
+                form.classList.add('was-validated');
+                return;
+            }
+
+            const age = document.getElementById('aiAge').value;
+            const gender = document.getElementById('aiGender').value;
+            const symptoms = document.getElementById('aiSymptoms').value.trim();
+
+            const btn = document.getElementById('analyzeBtn');
+            const spinner = document.getElementById('analyzeSpinner');
+            const btnText = document.getElementById('analyzeBtnText');
+            const icon = document.getElementById('analyzeIcon');
+
+            try {
+                icon.classList.add('d-none');
+                showLoader(btn, spinner, btnText, 'Analyzing...');
+
+                // Hide previous results, show empty state if needed
+                document.getElementById('aiResultsArea').classList.add('d-none');
+                document.getElementById('aiEmptyState').classList.remove('d-none');
+
+                // Call Gemini API (via ai.js)
+                const aiResponse = await getAISymptomCheck(symptoms, age, gender);
+                
+                if (aiResponse.error) {
+                    throw new Error(aiResponse.message);
+                }
+
+                // Store for potential saving
+                latestAiResult = {
+                    symptomsInput: symptoms,
+                    ageInput: age,
+                    genderInput: gender,
+                    ...aiResponse
+                };
+
+                // Render Results
+                renderAIResults(aiResponse);
+
+                showToast("Analysis complete.", "success");
+
+            } catch (error) {
+                console.error("AI Analysis Error:", error);
+                showToast(error.message || "Failed to process symptoms with AI.", "error");
+            } finally {
+                hideLoader(btn, spinner, btnText, 'Analyze Symptoms');
+                icon.classList.remove('d-none');
+            }
+        }
+
+        function renderAIResults(data) {
+            // Toggle visibility
+            document.getElementById('aiEmptyState').classList.add('d-none');
+            document.getElementById('aiResultsArea').classList.remove('d-none');
+
+            // 1. Timestamp
+            document.getElementById('resultTimestamp').innerText = `Generated on ${formatDate(new Date())} at ${new Date().toLocaleTimeString()}`;
+
+            // 2. Risk Level Badge
+            const riskContainer = document.getElementById('riskLevelContainer');
+            let badgeClass, badgeIcon;
+            const riskLvl = data.riskLevel?.toLowerCase() || 'unknown';
+            
+            if(riskLvl === 'high') { badgeClass = 'bg-danger text-white'; badgeIcon = 'bi-exclamation-octagon-fill'; }
+            else if(riskLvl === 'medium') { badgeClass = 'bg-warning text-dark'; badgeIcon = 'bi-exclamation-triangle-fill'; }
+            else { badgeClass = 'bg-success text-white'; badgeIcon = 'bi-check-circle-fill'; }
+            
+            riskContainer.innerHTML = `<span class="risk-badge shadow-sm ${badgeClass}"><i class="bi ${badgeIcon} me-2"></i>Risk Level: ${data.riskLevel}</span>`;
+
+            // 3. Justification
+            document.getElementById('resJustification').innerText = data.riskJustification || "No justification provided.";
+
+            // 4. Recommended Tests
+            const testsUl = document.getElementById('resTestsList');
+            if(data.recommendedTests && data.recommendedTests.length > 0) {
+                testsUl.innerHTML = data.recommendedTests.map(t => `<li>${t}</li>`).join('');
+            } else {
+                testsUl.innerHTML = `<li>None recommended</li>`;
+            }
+
+            // 5. Red Flags
+            const flagsUl = document.getElementById('resRedFlagsList');
+            if(data.redFlags && data.redFlags.length > 0) {
+                flagsUl.innerHTML = data.redFlags.map(f => `<li>${f}</li>`).join('');
+            } else {
+                flagsUl.innerHTML = `<li>No explicit red flags identified</li>`;
+            }
+
+            // 6. Conditions Accordion
+            const acc = document.getElementById('conditionsAccordion');
+            acc.innerHTML = '';
+            
+            if(data.possibleConditions && data.possibleConditions.length > 0) {
+                data.possibleConditions.forEach((cond, index) => {
+                    // Color code probability
+                    let probColor = 'text-secondary';
+                    const prob = cond.probability?.toLowerCase();
+                    if(prob === 'high') probColor = 'text-danger fw-bold';
+                    if(prob === 'medium') probColor = 'text-warning fw-bold';
+                    if(prob === 'low') probColor = 'text-success fw-bold';
+
+                    acc.innerHTML += `
+                        <div class="accordion-item border mb-2 rounded shadow-sm">
+                            <h2 class="accordion-header" id="heading${index}">
+                                <button class="accordion-button ${index === 0 ? '' : 'collapsed'} bg-white text-dark fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapse${index}">
+                                    <div class="d-flex justify-content-between w-100 pe-3">
+                                        <span>${cond.name}</span>
+                                        <span class="${probColor}">Probability: ${cond.probability}</span>
+                                    </div>
+                                </button>
+                            </h2>
+                            <div id="collapse${index}" class="accordion-collapse collapse ${index === 0 ? 'show' : ''}" data-bs-parent="#conditionsAccordion">
+                                <div class="accordion-body text-muted small bg-light">
+                                    ${cond.description}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                acc.innerHTML = `<p class="text-muted">No specific conditions identified.</p>`;
+            }
+        }
+
+        async function handleSaveRecord() {
+            if(!latestAiResult) {
+                showToast("No active analysis to save.", "warning");
+                return;
+            }
+
+            const patientId = document.getElementById('aiPatientId').value.trim();
+            if(!patientId) {
+                showToast("Please enter a Patient MR# in the input form to link this record.", "warning");
+                document.getElementById('aiPatientId').focus();
+                return;
+            }
+
+            const btn = document.getElementById('saveToPatientBtn');
+            const originalHTML = btn.innerHTML;
+
+            try {
+                btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status"></span> Saving...`;
+                btn.disabled = true;
+
+                // Format data for Firestore
+                const logData = {
+                    patientId: patientId,
+                    doctorId: currentUser.uid,
+                    doctorName: currentUser.name,
+                    symptoms: latestAiResult.symptomsInput,
+                    aiResult: {
+                        possibleConditions: latestAiResult.possibleConditions,
+                        riskLevel: latestAiResult.riskLevel,
+                        riskJustification: latestAiResult.riskJustification,
+                        recommendedTests: latestAiResult.recommendedTests,
+                        redFlags: latestAiResult.redFlags
+                    },
+                    date: new Date().toISOString()
+                };
+
+                // Save via helper
+                await saveDiagnosisLog(logData);
+                showToast("Diagnosis log securely saved to patient record.", "success");
+
+            } catch (error) {
+                console.error("Save Error:", error);
+                showToast("Failed to save diagnosis log.", "error");
+            } finally {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

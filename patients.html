@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients - MediCare Clinic</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007bff">
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .patient-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+        }
+        .patient-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12) !important;
+        }
+        .avatar-placeholder {
+            width: 56px;
+            height: 56px;
+            background-color: #e9ecef;
+            color: #6c757d;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+    <!-- Global Toast Container -->
+    <div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;"></div>
+
+    <div class="d-flex wrapper">
+        
+        <!-- ========================================== -->
+        <!-- SIDEBAR COMPONENT (Exactly as requested)   -->
+        <!-- ========================================== -->
+        <nav id="sidebar" class="sidebar">
+          <div class="sidebar-header">
+            <img src="assets/logo.png" alt="Clinic Logo" class="sidebar-logo" onerror="this.src='https://via.placeholder.com/40x40?text=+'">
+            <h5 class="clinic-name">MediCare Clinic</h5>
+          </div>
+        
+          <ul class="sidebar-nav">
+            <li class="nav-item">
+              <a href="doctor-dashboard.html" class="nav-link">
+                <i class="bi bi-speedometer2"></i> Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="appointments.html" class="nav-link">
+                <i class="bi bi-calendar3"></i> Appointments
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="patients.html" class="nav-link active">
+                <i class="bi bi-people"></i> Patients
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="prescriptions.html" class="nav-link">
+                <i class="bi bi-file-medical"></i> Prescriptions
+              </a>
+            </li>
+            <!-- Doctor only -->
+            <li class="nav-item doctor-only">
+              <a href="ai-diagnosis.html" class="nav-link">
+                <i class="bi bi-robot"></i> AI Diagnosis
+                <span class="badge bg-primary ms-1">AI</span>
+              </a>
+            </li>
+            <!-- Admin only -->
+            <li class="nav-item admin-only">
+              <a href="users.html" class="nav-link">
+                <i class="bi bi-person-gear"></i> Users
+              </a>
+            </li>
+          </ul>
+        
+          <div class="sidebar-footer">
+            <a href="profile.html" class="nav-link">
+              <i class="bi bi-person-circle"></i>
+              <span id="sidebar-user-name">Loading...</span>
+            </a>
+            <button onclick="logoutUser()" class="btn btn-outline-danger btn-sm w-100 mt-2">
+              <i class="bi bi-box-arrow-left"></i> Logout
+            </button>
+          </div>
+        </nav>
+        <!-- ========================================== -->
+
+        <!-- Main Content Area -->
+        <div class="main-content flex-grow-1">
+            
+            <!-- Mobile Header -->
+            <div class="d-md-none d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                <h4 class="mb-0 fw-bold">Patients</h4>
+                <button class="btn btn-outline-secondary btn-sm" id="sidebarToggle">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+            </div>
+
+            <!-- Page Header & Actions -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+                <div>
+                    <h3 class="fw-bold mb-1 text-dark">Patients Directory</h3>
+                    <p class="text-muted mb-0">Manage clinic patients and records.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#addPatientModal">
+                        <i class="bi bi-plus-lg me-1"></i> Add Patient
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search and Filter Bar -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-3">
+                    <div class="row g-2">
+                        <div class="col-md-8 col-lg-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0" id="searchInput" placeholder="Search by name, phone, or MR#...">
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-lg-3 offset-lg-3">
+                            <select class="form-select" id="sortSelect">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                                <option value="name">Name (A-Z)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patients Grid Container -->
+            <div class="row g-4" id="patientsGrid">
+                <!-- Loading State -->
+                <div class="col-12 text-center py-5" id="patientsLoader">
+                    <div class="spinner-border text-primary mb-2" role="status"></div>
+                    <p class="text-muted">Loading patients...</p>
+                </div>
+                <!-- Dynamic Content injected via JS -->
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ADD PATIENT MODAL                          -->
+    <!-- ========================================== -->
+    <div class="modal fade" id="addPatientModal" tabindex="-1" aria-labelledby="addPatientModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white border-0">
+                    <h5 class="modal-title fw-semibold" id="addPatientModalLabel"><i class="bi bi-person-plus me-2"></i>Register New Patient</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="addPatientForm" novalidate>
+                        
+                        <h6 class="text-uppercase text-muted fw-bold mb-3" style="font-size: 12px; letter-spacing: 0.5px;">Personal Information</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-dark">Full Name *</label>
+                                <input type="text" class="form-control" id="patName" required placeholder="Ali Hassan">
+                                <div class="invalid-feedback">Name is required.</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-medium text-dark">Age *</label>
+                                <input type="number" class="form-control" id="patAge" required min="0" max="120" placeholder="35">
+                                <div class="invalid-feedback">Valid age required.</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-medium text-dark">Gender *</label>
+                                <select class="form-select" id="patGender" required>
+                                    <option value="" selected disabled>Select...</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <div class="invalid-feedback">Gender is required.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-dark">Phone Number *</label>
+                                <input type="tel" class="form-control" id="patPhone" required placeholder="+92-300-1234567">
+                                <div class="invalid-feedback">Phone number is required.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-dark">Email</label>
+                                <input type="email" class="form-control" id="patEmail" placeholder="ali@email.com">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-medium text-dark">Address</label>
+                                <textarea class="form-control" id="patAddress" rows="2" placeholder="House 12, Block B, Lahore"></textarea>
+                            </div>
+                        </div>
+
+                        <h6 class="text-uppercase text-muted fw-bold mb-3" style="font-size: 12px; letter-spacing: 0.5px;">Medical & Emergency</h6>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium text-dark">Blood Group</label>
+                                <select class="form-select" id="patBloodGroup">
+                                    <option value="Unknown" selected>Unknown</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label fw-medium text-dark">Allergies</label>
+                                <input type="text" class="form-control" id="patAllergies" placeholder="e.g. Penicillin, Peanuts (Comma separated)">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-medium text-dark">Chronic Conditions</label>
+                                <input type="text" class="form-control" id="patChronic" placeholder="e.g. Hypertension, Diabetes (Comma separated)">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-dark">Emergency Contact Name</label>
+                                <input type="text" class="form-control" id="patEmName" placeholder="Sara Hassan">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-dark">Emergency Contact Phone</label>
+                                <input type="text" class="form-control" id="patEmPhone" placeholder="+92-300-1111111">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-outline-secondary fw-semibold" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="addPatientForm" class="btn btn-primary fw-semibold" id="savePatientBtn">
+                        <span class="spinner-border spinner-border-sm d-none me-2" id="savePatientSpinner" role="status"></span>
+                        <span id="savePatientBtnText">Save Patient</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5.3 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Application Logic (ES6 Modules) -->
+    <script type="module">
+        import { checkUserRole, getCurrentUser, logoutUser } from './js/auth.js';
+        import { searchPatients, registerPatient } from './js/patients.js';
+        import { showToast, showLoader, hideLoader, formatDate } from './js/utils.js';
+
+        // Expose logout to window for sidebar
+        window.logoutUser = logoutUser;
+
+        // State
+        let currentUser = null;
+        let searchTimeout = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // 1. RBAC Security Check
+                await checkUserRole(['admin', 'doctor', 'receptionist']);
+                
+                // 2. Fetch User Info
+                currentUser = await getCurrentUser();
+                document.getElementById('sidebar-user-name').innerText = currentUser.name;
+
+                // Toggle Admin & Doctor specific menus
+                if(currentUser.role !== 'admin') {
+                    document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+                }
+                if(currentUser.role !== 'doctor') {
+                    document.querySelectorAll('.doctor-only').forEach(el => el.style.display = 'none');
+                }
+
+                // 3. Load Initial Patients
+                await loadAndRenderPatients('');
+
+            } catch (error) {
+                console.error("Patients page init error:", error);
+                showToast("Authentication error. Redirecting...", "error");
+            }
+
+            // Mobile Sidebar Toggle
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            if(sidebarToggle) {
+                sidebarToggle.addEventListener('click', () => {
+                    document.getElementById('sidebar').classList.toggle('show');
+                });
+            }
+
+            // Live Search Setup
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.trim();
+                clearTimeout(searchTimeout);
+                // Debounce search
+                searchTimeout = setTimeout(() => {
+                    loadAndRenderPatients(query);
+                }, 400); 
+            });
+
+            // Add Patient Form Submit
+            document.getElementById('addPatientForm').addEventListener('submit', handleAddPatient);
+        });
+
+        // ----------------------------------------------------
+        // Functions
+        // ----------------------------------------------------
+
+        async function loadAndRenderPatients(query) {
+            const grid = document.getElementById('patientsGrid');
+            const loader = document.getElementById('patientsLoader');
+            
+            // Show loader if grid is empty
+            if(grid.children.length === 0 || loader) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-5" id="patientsLoader">
+                        <div class="spinner-border text-primary mb-2" role="status"></div>
+                        <p class="text-muted">Searching patients...</p>
+                    </div>`;
+            }
+
+            try {
+                const patients = await searchPatients(query);
+                
+                if (!patients || patients.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow-sm" style="width: 80px; height: 80px;">
+                                <i class="bi bi-person-x fs-1 text-muted"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark">No Patients Found</h5>
+                            <p class="text-muted">Try adjusting your search criteria.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = patients.map(p => `
+                    <div class="col-md-6 col-lg-4 col-xl-3">
+                        <div class="card patient-card h-100 border-0 shadow-sm" onclick="window.location.href='patient-detail.html?id=${p.patientId}'">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    ${p.profileImageUrl 
+                                        ? `<img src="${p.profileImageUrl}" class="rounded-circle object-fit-cover" width="56" height="56" alt="${p.name}">` 
+                                        : `<div class="avatar-placeholder">${p.name.charAt(0).toUpperCase()}</div>`
+                                    }
+                                    <div class="ms-3 overflow-hidden">
+                                        <h6 class="mb-0 fw-bold text-truncate" title="${p.name}">${p.name}</h6>
+                                        <div class="text-muted small mt-1">${p.gender}, ${p.age} yrs</div>
+                                    </div>
+                                </div>
+                                <div class="mb-2 text-truncate small">
+                                    <i class="bi bi-telephone text-muted me-2"></i> ${p.phone}
+                                </div>
+                                <div class="mb-3 text-truncate small">
+                                    <i class="bi bi-droplet-half text-danger me-2"></i> ${p.bloodGroup || 'Unknown'}
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
+                                    <span class="badge bg-light text-dark border">MR# ${p.patientId.slice(0, 5).toUpperCase()}</span>
+                                    <span class="text-primary small fw-semibold">View Profile <i class="bi bi-arrow-right"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error("Error fetching patients:", error);
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-4 text-danger">
+                        <i class="bi bi-exclamation-triangle fs-3 d-block mb-2"></i>
+                        Failed to load patient records.
+                    </div>`;
+            }
+        }
+
+        async function handleAddPatient(e) {
+            e.preventDefault();
+            const form = e.target;
+            
+            if (!form.checkValidity()) {
+                form.classList.add('was-validated');
+                return;
+            }
+
+            const btn = document.getElementById('savePatientBtn');
+            const spinner = document.getElementById('savePatientSpinner');
+            const btnText = document.getElementById('savePatientBtnText');
+
+            // Collect data
+            const patientData = {
+                name: document.getElementById('patName').value.trim(),
+                age: parseInt(document.getElementById('patAge').value),
+                gender: document.getElementById('patGender').value,
+                phone: document.getElementById('patPhone').value.trim(),
+                email: document.getElementById('patEmail').value.trim(),
+                address: document.getElementById('patAddress').value.trim(),
+                bloodGroup: document.getElementById('patBloodGroup').value,
+                allergies: document.getElementById('patAllergies').value.split(',').map(s => s.trim()).filter(s => s),
+                chronicConditions: document.getElementById('patChronic').value.split(',').map(s => s.trim()).filter(s => s),
+                emergencyContact: {
+                    name: document.getElementById('patEmName').value.trim(),
+                    phone: document.getElementById('patEmPhone').value.trim()
+                },
+                registeredBy: currentUser.uid
+            };
+
+            try {
+                showLoader(btn, spinner, btnText, 'Saving...');
+                
+                const newPatientId = await registerPatient(patientData);
+                
+                hideLoader(btn, spinner, btnText, 'Save Patient');
+                showToast('Patient registered successfully!', 'success');
+                
+                // Close modal & reset form
+                const modalEl = document.getElementById('addPatientModal');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                modal.hide();
+                form.reset();
+                form.classList.remove('was-validated');
+
+                // Reload patients to show new addition
+                loadAndRenderPatients('');
+
+            } catch (error) {
+                console.error(error);
+                hideLoader(btn, spinner, btnText, 'Save Patient');
+                showToast(error.message || 'Failed to register patient.', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

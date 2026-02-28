@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinic Registration | MediCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { background-color: #f8f9fa; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .signup-card { width: 100%; max-width: 500px; padding: 2.5rem; }
+    </style>
+</head>
+<body>
+    <div class="card signup-card border-0 shadow-sm">
+        <div class="text-center mb-4">
+            <div class="bg-primary text-white rounded-3 d-inline-block p-3 mb-3">
+                <i class="bi bi-plus-circle-fill fs-2"></i>
+            </div>
+            <h4 class="fw-bold">Register Your Clinic</h4>
+            <p class="text-muted small">Set up your digital clinic in minutes</p>
+        </div>
+
+        <form id="signup-form">
+            <div class="row g-3">
+                <div class="col-md-12">
+                    <label class="form-label small fw-bold">Full Name (Admin)</label>
+                    <input type="text" id="signup-name" class="form-control" placeholder="Dr. Ahmed Khan" required>
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label small fw-bold">Clinic Name</label>
+                    <input type="text" id="signup-clinic" class="form-control" placeholder="MediCare Family Clinic" required>
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label small fw-bold">Email Address</label>
+                    <input type="email" id="signup-email" class="form-control" placeholder="admin@clinic.com" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Password</label>
+                    <input type="password" id="signup-password" class="form-control" minlength="6" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Confirm Password</label>
+                    <input type="password" id="signup-confirm" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="form-check my-3">
+                <input class="form-check-input" type="checkbox" id="terms" required>
+                <label class="form-check-label small text-muted" for="terms">
+                    I agree to the Terms of Service and Privacy Policy
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Create Admin Account</button>
+        </form>
+
+        <div class="text-center mt-4">
+            <p class="small text-muted">Already have an account? <a href="index.html" class="text-decoration-none fw-bold">Login</a></p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { registerClinicAdmin } from './js/auth.js';
+        import { showToast, showLoader, hideLoader } from './js/utils.js';
+
+        document.getElementById('signup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('signup-name').value;
+            const clinicName = document.getElementById('signup-clinic').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+
+            if (password !== confirm) {
+                showToast("Passwords do not match", "error");
+                return;
+            }
+
+            // Inside your submit event listener
+    
+
+            try {
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                showLoader(submitBtn);
+                await registerClinicAdmin(email, password, {
+                    name,
+                    clinicName,
+                    role: 'admin',
+                    isActive: true
+                });
+                showToast("Registration successful!", "success");
+                window.location.href = 'admin-dashboard.html';
+            } catch (error) {
+                showToast(error.message, "error");
+            } finally {
+                hideLoader();
+            }
+        });
+    </script>
+</body>
+</html>
